@@ -1,0 +1,52 @@
+bot:
+  token: "${TG_BOT_TOKEN}"
+  admin_ids:
+    - 123456789
+  apiRoot: "https://api.telegram.org"
+  allowed_chat_ids: []
+
+nats:
+  servers:
+    - "nats://nats:4222"
+  user: "${NATS_USER}"
+  pass: "${NATS_PASS}"
+  token: "${NATS_TOKEN}"
+
+redis:
+  host: "redis"
+  port: 6379
+  password: "${REDIS_PASSWORD}"
+  db: 0
+
+ratelimit:
+  default_limit: 10
+  window_seconds: 60
+
+keywords:
+  refresh_interval: 300000
+  refresh_ttl: 600
+  sourceUrl: "${KEYWORDS_URL}"
+
+database:
+  host: "postgres"
+  port: 5432
+  name: "telegram_bot"
+  user: "postgres"
+  password: "${POSTGRES_PASSWORD}"
+
+api:
+  webhookUrl: "${API_WEBHOOK_URL}"
+  pollUrl: "${API_POLL_URL}"
+  apiKey: "${API_KEY}"
+  keywordsUrl: "${KEYWORDS_URL}"
+
+callback:
+  url: "${CALLBACK_URL}"
+  timeout: 5000
+
+autoJoin:
+  enabled: true
+
+logging:
+  level: "info"
+  pretty: true

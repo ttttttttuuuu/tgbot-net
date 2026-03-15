@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  nats:
+    image: nats:2.10
+    container_name: tgbot-nats
+    ports:
+      - "4222:4222"
+      - "6222:6222"
+      - "8222:8222"
+    volumes:
+      - nats-data:/data
+    command: [
+      "--max_payload", "8MB",
+      "--max_connections", "1000",
+      "--store_dir", "/data/jetstream"
+    ]
+    networks:
+      - tgbot-network
+
+  redis:
+    image: redis:7-alpine
+    container_name: tgbot-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:-redis_password}
+    networks:
+      - tgbot-network
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: tgbot-postgres
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    environment:
+      POSTGRES_DB: telegram_bot
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-postgres_password}
+    networks:
+      - tgbot-network
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: tgbot-bot
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./config.yaml:/app/config.yaml
+      - ./logs:/app/logs
+    env_file:
+      - .env
+    depends_on:
+      - nats
+      - redis
+      - postgres
+    restart: unless-stopped
+    networks:
+      - tgbot-network
+
+networks:
+  tgbot-network:
+    driver: bridge
+
+volumes:
+  nats-data:
+  redis-data:
+  postgres-data:
